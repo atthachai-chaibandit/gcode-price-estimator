@@ -2,10 +2,11 @@ import { rootApi, TAGTYPE } from "./a_rootapi";
 import { endpoints } from "../../api";
 import { ReqRegisterPost } from "@/src/type/auth_type/req/req_register_post";
 import { ReqLoginPost } from "@/src/type/auth_type/req/req_login_post";
+import { ResLoginPost } from "@/src/type/auth_type/res/res_login_post";
 
 export const auth_api = rootApi.injectEndpoints({
   endpoints: (builder) => ({
-    login: builder.mutation<unknown, ReqLoginPost>({
+    login: builder.mutation<ResLoginPost, ReqLoginPost>({
       query: (body) => ({
         url: endpoints.auth.login,
         method: "POST",
@@ -13,7 +14,7 @@ export const auth_api = rootApi.injectEndpoints({
       }),
       invalidatesTags: [TAGTYPE.User],
     }),
-    register: builder.mutation<unknown, ReqRegisterPost[]>({
+    register: builder.mutation<unknown, ReqRegisterPost>({
       query: (body) => ({
         url: endpoints.auth.register,
         method: "POST",

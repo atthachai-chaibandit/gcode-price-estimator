@@ -15,15 +15,19 @@ import {
   LoginField,
   LoginButton,
   LoginMessage,
+  LoginLink,
 } from "@/src/style/login_style";
-import { useLoginMutation } from "@/src/lid/redux/service/auth_endpoint";
+import { useLoginMutation } from "@/src/lib/redux/service/auth_endpoint";
 import { ReqLoginPost } from "@/src/type/auth_type/req/req_login_post";
 import { useRouter } from "next/navigation";
+import { saveRefreshToken } from "@/src/lib/auth_storage";
+import type { Dict } from "@/src/lib/dictionaries";
 
 const EMAIL_ER = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 type FormErrors = Partial<ReqLoginPost>;
+type Props = { dict: Dict["login"]; lang: string };
 
-export default function LoginPage() {
+export default function LoginFormView({ dict, lang }: Props) {
   const router = useRouter();
   const [loginuser, { isLoading }] = useLoginMutation();
   const [errors, setErrors] = useState<FormErrors>({});
@@ -43,14 +47,14 @@ export default function LoginPage() {
   async function onsubmiLogin(e: React.SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
     const found: FormErrors = {};
-    if (!EMAIL_ER.test(values.email)) found.email = "กรุณากรอกอีเมลให้ถูกต้อง";
-    if (values.password.length < 8)
-      found.password = "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร";
+    if (!EMAIL_ER.test(values.email)) found.email = dict.errors.email;
+    if (values.password.length < 8) found.password = dict.errors.password;
     setErrors(found);
     if (found.email || found.password) return;
     try {
-      await loginuser(values).unwrap();
-      router.push("/dashbord");
+      const res = await loginuser(values).unwrap();
+      saveRefreshToken(res.refresh_token);
+      router.push(`/${lang}`);
     } catch (err) {
       const er = err as {
         status?: number | string;
@@ -60,8 +64,8 @@ export default function LoginPage() {
         er.data?.message ??
           er.data?.error ??
           (er.status === 401
-            ? "อีเมลหรือรหัสผ่านไม่ถูกต้อง"
-            : `เข้าสู่ระบบไม่สำเร็จ (${er.status ?? "ติดต่อเซิร์ฟเวอร์ไม่ได้"})`),
+            ? dict.errors.invalid
+            : `${dict.errors.failed} (${er.status ?? "network"})`),
       );
     }
   }
@@ -69,21 +73,18 @@ export default function LoginPage() {
   return (
     <LoginRoot>
       <LoginContent>
-        <LoginTitle variant="h1">GCode Price</LoginTitle>
+        <LoginTitle variant="h1">{dict.title}</LoginTitle>
         <LoginTagline>
-          <span>Upload</span>
-          <span>Slice</span>
-          <span>Price</span>
-          <span>Print</span>
+          {dict.tagline.map((w) => (
+            <span key={w}>{w}</span>
+          ))}
         </LoginTagline>
 
-        <LoginDescription>
-          Upload your 3D model and get an instant price estimate from G-code
-        </LoginDescription>
+        <LoginDescription>{dict.description}</LoginDescription>
 
         <LoginForm onSubmit={onsubmiLogin}>
           <LoginField
-            label="Email"
+            label={dict.email}
             type="text"
             variant="outlined"
             value={values.email}
@@ -93,7 +94,7 @@ export default function LoginPage() {
             fullWidth
           />
           <LoginField
-            label="Password"
+            label={dict.password}
             type={showPassword ? "text" : "password"}
             variant="outlined"
             value={values.password}
@@ -105,7 +106,9 @@ export default function LoginPage() {
                 endAdornment: (
                   <InputAdornment position="end">
                     <IconButton
-                      aria-label={showPassword ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
+                      aria-label={
+                        showPassword ? dict.hidePassword : dict.showPassword
+                      }
                       onClick={() => setShowPassword((v) => !v)}
                       onMouseDown={(e) => e.preventDefault()}
                       edge="end"
@@ -120,9 +123,15 @@ export default function LoginPage() {
           />
           {message && <LoginMessage role="alert">{message}</LoginMessage>}
           <LoginButton type="submit" disabled={isLoading}>
-            {isLoading ? "Loading..." : "Enter"}
+            {isLoading ? dict.loading : dict.enter}
           </LoginButton>
         </LoginForm>
+        <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
+          <LoginLink href={`/${lang}/register`}>{dict.noAccount}</LoginLink>
+          <LoginLink href={`/${lang}/register`}>
+            {dict.forgot_password}
+          </LoginLink>
+        </div>
       </LoginContent>
     </LoginRoot>
   );

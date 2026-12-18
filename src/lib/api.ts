@@ -8,4 +8,5 @@ export const endpoints = {
     refresh_token: "/auth/refresh",
     logout: "/auth/logout",
   },
+  user: "/auth/me",
 } as const;

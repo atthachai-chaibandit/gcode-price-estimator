@@ -1,7 +1,7 @@
 "use client";
+import { makeStore } from "@/src/lib/redux/store";
 import { useState } from "react";
 import { Provider } from "react-redux";
-import { makeStore } from "../lid/redux/store";
 
 export default function StoreProvider({
   children,

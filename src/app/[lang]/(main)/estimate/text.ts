@@ -1,0 +1,68 @@
+export const estimateText = {
+  th: {
+    logout: "ออกจากระบบ",
+    loggingOut: "กำลังออก...",
+    title: "ประเมินราคางานพิมพ์",
+    subtitle: "อัปโหลด G-code หรือกรอกข้อมูลเอง แล้วดูราคาทันที",
+    upload: {
+      title: "ไฟล์ G-code",
+      drop: "ลากไฟล์มาวาง หรือคลิกเพื่อเลือก",
+      hint: "รองรับ Cura, PrusaSlicer, OrcaSlicer (.gcode)",
+      notFound: "อ่านเวลาหรือน้ำหนักจากไฟล์ไม่ได้ กรุณากรอกเอง",
+    },
+    settings: {
+      title: "ข้อมูลและต้นทุน",
+      grams: "น้ำหนักเส้น (กรัม)",
+      hours: "เวลาพิมพ์ (ชม.)",
+      pricePerKg: "ราคาเส้น (บาท/กก.)",
+      watt: "กำลังไฟเครื่อง (วัตต์)",
+      kwhRate: "ค่าไฟ (บาท/หน่วย)",
+      machinePerHour: "ค่าเครื่อง (บาท/ชม.)",
+      marginPct: "กำไร (%)",
+    },
+    result: {
+      title: "ราคาประเมิน",
+      empty: "กรอกน้ำหนักและเวลาพิมพ์เพื่อดูราคา",
+      material: "ค่าเส้นพลาสติก",
+      electricity: "ค่าไฟ",
+      machine: "ค่าเครื่อง",
+      cost: "ต้นทุนรวม",
+      profit: "กำไร",
+      total: "ราคาเสนอขาย",
+    },
+  },
+  en: {
+    logout: "Log out",
+    loggingOut: "Logging out...",
+    title: "Estimate print price",
+    subtitle: "Upload a G-code file or enter values to see a price instantly.",
+    upload: {
+      title: "G-code file",
+      drop: "Drop a file here or click to choose",
+      hint: "Supports Cura, PrusaSlicer, OrcaSlicer (.gcode)",
+      notFound: "Could not read time or weight from the file. Please enter them.",
+    },
+    settings: {
+      title: "Details & costs",
+      grams: "Filament (g)",
+      hours: "Print time (h)",
+      pricePerKg: "Filament price (THB/kg)",
+      watt: "Printer power (W)",
+      kwhRate: "Electricity (THB/kWh)",
+      machinePerHour: "Machine (THB/h)",
+      marginPct: "Margin (%)",
+    },
+    result: {
+      title: "Estimated price",
+      empty: "Enter weight and print time to see a price.",
+      material: "Filament",
+      electricity: "Electricity",
+      machine: "Machine",
+      cost: "Total cost",
+      profit: "Profit",
+      total: "Selling price",
+    },
+  },
+} as const;
+
+export type EstimateText = (typeof estimateText)["th"] | (typeof estimateText)["en"];

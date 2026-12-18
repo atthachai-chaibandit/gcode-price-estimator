@@ -1,0 +1,46 @@
+{
+  "login": {
+    "title": "GCode Price",
+    "tagline": ["Upload", "Slice", "Price", "Print"],
+    "description": "Upload your 3D model and get an instant price estimate from G-code",
+    "email": "Email",
+    "password": "Password",
+    "enter": "Enter",
+    "loading": "Loading...",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "errors": {
+      "email": "Please enter a valid email",
+      "password": "Password must be at least 8 characters",
+      "invalid": "Incorrect email or password",
+      "failed": "Login failed"
+    },
+    "noAccount": "No account yet? Register",
+    "forgot_password": "Forgot password?"
+  },
+  "register": {
+    "title": "Create Account",
+    "tagline": ["Join", "Upload", "Slice", "Price"],
+    "description": "Register to start estimating your 3D print cost from G-code",
+    "name": "Full name",
+    "phone": "Phone",
+    "lineId": "LINE ID",
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "submit": "Register",
+    "loading": "Loading...",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "haveAccount": "Already have an account? Sign in",
+    "errors": {
+      "name": "Please enter your name",
+      "phone": "Please enter a valid phone number",
+      "lineId": "Please enter your LINE ID",
+      "email": "Please enter a valid email",
+      "password": "Password must be at least 8 characters",
+      "confirmPassword": "Passwords do not match",
+      "failed": "Registration failed"
+    }
+  }
+}
