@@ -17,11 +17,13 @@ import {
   LoginMessage,
   LoginLink,
 } from "@/src/style/login_style";
-import { useLoginMutation } from "@/src/lib/redux/service/auth_endpoint";
+import { useLoginMutation } from "@/src/lib/redux/service/auth";
 import { ReqLoginPost } from "@/src/type/auth_type/req/req_login_post";
 import { useRouter } from "next/navigation";
 import { saveRefreshToken } from "@/src/lib/auth_storage";
 import type { Dict } from "@/src/lib/dictionaries";
+import { useAppDispatch } from "@/src/lib/redux/hooks";
+import { setAccessToken } from "@/src/lib/redux/features/auth/authSlice";
 
 const EMAIL_ER = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 type FormErrors = Partial<ReqLoginPost>;
@@ -29,6 +31,7 @@ type Props = { dict: Dict["login"]; lang: string };
 
 export default function LoginFormView({ dict, lang }: Props) {
   const router = useRouter();
+  const dispath = useAppDispatch();
   const [loginuser, { isLoading }] = useLoginMutation();
   const [errors, setErrors] = useState<FormErrors>({});
   const [message, setMessage] = useState("");
@@ -53,9 +56,17 @@ export default function LoginFormView({ dict, lang }: Props) {
     if (found.email || found.password) return;
     try {
       const res = await loginuser(values).unwrap();
+      console.log(
+        "[login] 200 OK:",
+        res.user.email,
+        "| access หมดอายุ",
+        res.access_expires_at,
+      );
+      dispath(setAccessToken(res.access_token));
       saveRefreshToken(res.refresh_token);
       router.push(`/${lang}`);
     } catch (err) {
+      console.error("[login] error:", err);
       const er = err as {
         status?: number | string;
         data?: { message?: string; error?: string };

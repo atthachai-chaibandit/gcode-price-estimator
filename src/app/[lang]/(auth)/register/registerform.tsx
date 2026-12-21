@@ -20,7 +20,7 @@ import {
   RegisterMessage,
   RegisterLink,
 } from "@/src/style/register_style";
-import { useRegisterMutation } from "@/src/lib/redux/service/auth_endpoint";
+import { useRegisterMutation } from "@/src/lib/redux/service/auth";
 import { ReqRegisterPost } from "@/src/type/auth_type/req/req_register_post";
 import type { Dict } from "@/src/lib/dictionaries";
 

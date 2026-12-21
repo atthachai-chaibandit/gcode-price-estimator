@@ -9,4 +9,26 @@ export const endpoints = {
     logout: "/auth/logout",
   },
   user: "/auth/me",
+
+  pricing: {
+    getpricing: "/settings",
+    updatepricing: "/settings",
+  },
+  materials: {
+    listmaterials: "/materials",
+    getbyid: (id: number) => `/materials/${id}`,
+  },
+  model3D: {
+    uploadModel: "/models",
+  },
+  printjobs: {
+    Createprintjobs: "print-jobs",
+  },
+  quotes: {
+    createquotes: "/quotes",
+    Sendquotetoshop: (id: string) => `/quotes/${id}/send`,
+  },
+  printers: {
+    getprinters: (id: number) => `/printers/${id}`,
+  },
 } as const;

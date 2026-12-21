@@ -1,12 +1,19 @@
-import { notFound } from "next/navigation";
-import { hasLocale } from "@/src/lib/dictionaries";
-import EstimateView from "./EstimateView";
-import { estimateText } from "./text";
+import LogoutButton from "@/src/components/LogoutButton";
+import { EstRoot, EstText } from "@/src/style/estimate_style";
 
 export default async function EstimatePage({
   params,
 }: PageProps<"/[lang]/estimate">) {
   const { lang } = await params;
-  if (!hasLocale(lang)) notFound();
-  return <EstimateView t={estimateText[lang]} lang={lang} />;
+  const th = lang === "th";
+  return (
+    <EstRoot>
+      <LogoutButton
+        lang={lang}
+        label={th ? "ออกจากระบบ" : "Log out"}
+        loadingLabel={th ? "กำลังออก..." : "Logging out..."}
+      />
+      <EstText>Hello World</EstText>
+    </EstRoot>
+  );
 }

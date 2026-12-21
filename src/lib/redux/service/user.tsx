@@ -13,3 +13,5 @@ export const User_endpoint = rootApi.injectEndpoints({
     }),
   }),
 });
+
+export const { useGetuserQuery } = User_endpoint;
