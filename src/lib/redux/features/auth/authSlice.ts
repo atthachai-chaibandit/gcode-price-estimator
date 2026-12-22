@@ -4,7 +4,7 @@ interface AuthState {
   user: string | null;
   accessToken: string | null;
 }
-const initialState: AuthState = { user: null };
+const initialState: AuthState = { user: null, accessToken: null };
 
 export const authSlice = createSlice({
   name: "auth",

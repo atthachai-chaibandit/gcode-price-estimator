@@ -19,16 +19,20 @@ export const endpoints = {
     getbyid: (id: number) => `/materials/${id}`,
   },
   model3D: {
+    listmodels: "/models",
     uploadModel: "/models",
   },
   printjobs: {
-    Createprintjobs: "print-jobs",
+    listprintjobs: "/print-jobs",
+    Createprintjobs: "/print-jobs",
   },
   quotes: {
+    listquotes: "/quotes",
     createquotes: "/quotes",
     Sendquotetoshop: (id: string) => `/quotes/${id}/send`,
   },
   printers: {
+    listprinters: "/printers",
     getprinters: (id: number) => `/printers/${id}`,
   },
 } as const;

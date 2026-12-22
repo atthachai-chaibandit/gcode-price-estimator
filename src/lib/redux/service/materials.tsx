@@ -5,10 +5,10 @@ import { ResMaterialsGetbyid } from "@/src/type/materials/res/res_materials_getb
 
 export const materials_api = rootApi.injectEndpoints({
   endpoints: (bulider) => ({
-    getlistmaterials: bulider.query<ResMaterialsGetList, unknown>({
-      query: (body) => ({
+    getlistmaterials: bulider.query<ResMaterialsGetList, void>({
+      query: () => ({
         url: endpoints.materials.listmaterials,
-        body,
+        method: "GET",
       }),
     }),
     getbyidmaterials: bulider.query<ResMaterialsGetbyid, number>({
