@@ -9,7 +9,7 @@ export default async function QuotesPage({
   const th = lang === "th";
   return (
     <QuotesRoot>
-      <div style={{ position: "relative", zIndex: 20 }}>
+      <div style={{ position: "sticky", top: 0, zIndex: 20 }}>
         <Header
           lang={lang}
           links={[

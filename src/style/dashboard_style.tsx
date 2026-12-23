@@ -15,7 +15,7 @@ export const DashRoot = styled(Box)({
   alignItems: "center",
   padding: "96px 24px 64px",
   color: "#fff",
-  backgroundImage: "url(/background/Blue_and_Green_Modern_dashbord.png)",
+  backgroundImage: "url(/background/Blue_and_Green_Modern_dashboard.png)",
   backgroundSize: "cover",
   backgroundPosition: "center",
   backgroundRepeat: "no-repeat",

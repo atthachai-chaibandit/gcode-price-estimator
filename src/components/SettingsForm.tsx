@@ -15,7 +15,7 @@ import {
   SettingField,
   CheckRow,
 } from "@/src/style/settingsform_style";
-import { PrintSettings } from "../type/estimeate/print_settings";
+import { PrintSettings } from "../type/estimate/print_settings";
 import { useGetlistprintersQuery } from "../lib/redux/service/printers";
 
 const LAYERS = [0.1, 0.15, 0.2, 0.28];

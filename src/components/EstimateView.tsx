@@ -7,7 +7,7 @@ import ResultPanel from "./ResultPanel";
 import {
   DEFAULT_SETTINGS,
   type PrintSettings,
-} from "@/src/type/estimeate/print_settings";
+} from "@/src/type/estimate/print_settings";
 import type { Item as Model3D } from "@/src/type/model3D/res/res_uploadmodel3D_post";
 
 export default function EstimateView() {

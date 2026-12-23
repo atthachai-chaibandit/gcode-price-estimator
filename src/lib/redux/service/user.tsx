@@ -4,11 +4,10 @@ import { endpoints } from "../../api";
 
 export const User_endpoint = rootApi.injectEndpoints({
   endpoints: (builder) => ({
-    getuser: builder.query<ResGetuserGet[], unknown>({
-      query: (body) => ({
+    getuser: builder.query<ResGetuserGet, void>({
+      query: () => ({
         url: endpoints.user,
         method: "get",
-        body,
       }),
     }),
   }),

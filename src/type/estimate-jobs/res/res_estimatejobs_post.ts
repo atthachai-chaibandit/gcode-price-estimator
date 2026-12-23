@@ -1,4 +1,4 @@
-export interface ResPrintjobsPost {
+export interface ResEstimatejobsPost {
   item: Item;
 }
 
@@ -11,9 +11,9 @@ export interface Item {
   infill_percent: number;
   supports: boolean;
   quantity: number;
-  gcode_path: null;
+  gcode_path: string | null;
   gcode_status: string;
-  gcode_error: null;
+  gcode_error: string | null;
   created_at: string;
   updated_at: string;
 }

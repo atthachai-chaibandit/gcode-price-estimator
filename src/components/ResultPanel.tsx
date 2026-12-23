@@ -1,9 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useCreateprintjopMutation } from "@/src/lib/redux/service/print-jobs";
+import {
+  useCreateestimatejobMutation,
+  useLazyGetestimatejobQuery,
+} from "@/src/lib/redux/service/estimate-jobs";
 import { useCreatequotesMutation } from "@/src/lib/redux/service/quotes";
-import type { PrintSettings } from "@/src/type/estimeate/print_settings";
+import type { PrintSettings } from "@/src/type/estimate/print_settings";
 import type { Item as Model3D } from "@/src/type/model3D/res/res_uploadmodel3D_post";
 import type { Item as Quote } from "@/src/type/quotes/res/res_quotes_post";
 import {
@@ -25,6 +28,7 @@ import {
   NoteText,
   StaleText,
 } from "@/src/style/resultpanel_style";
+import { useParams, useRouter } from "next/navigation";
 
 type Props = {
   model: Model3D | null;
@@ -40,7 +44,10 @@ function readError(err: unknown): string {
 }
 
 const money = (n: number) =>
-  n.toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  n.toLocaleString("th-TH", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 
 function duration(sec: number) {
   const h = Math.floor(sec / 3600);
@@ -49,10 +56,19 @@ function duration(sec: number) {
 }
 
 export default function ResultPanel({ model, settings, onQuoted }: Props) {
-  const [createJob, jobState] = useCreateprintjopMutation();
+  const [createJob, jobState] = useCreateestimatejobMutation();
   const [createQuote, quoteState] = useCreatequotesMutation();
-  const [result, setResult] = useState<{ quote: Quote; key: string } | null>(null);
+  const [result, setResult] = useState<{ quote: Quote; key: string } | null>(
+    null,
+  );
   const [error, setError] = useState("");
+
+  const [fetchJob] = useLazyGetestimatejobQuery();
+  const [failed, setFailed] = useState<{ jobId: string; key: string } | null>(
+    null,
+  );
+  const { lang } = useParams<{ lang: string }>();
+  const router = useRouter();
 
   const busy = jobState.isLoading || quoteState.isLoading;
   const modelOk = model?.validation_status === "valid";
@@ -64,10 +80,13 @@ export default function ResultPanel({ model, settings, onQuoted }: Props) {
   const stale = result !== null && result.key !== key;
 
   async function calculate() {
-    if (!model || settings.printerId === "" || settings.materialId === "") return;
+    if (!model || settings.printerId === "" || settings.materialId === "")
+      return;
     setError("");
+    setFailed(null);
+    let jobId = "";
     try {
-      // 1) สร้างงานพิมพ์ (แปลงชื่อฟิลด์จาก camelCase เป็น snake_case ที่ backend ต้องการ)
+      // 1) สร้างงานประเมิน
       const job = await createJob({
         model_file_id: model.id,
         printer_id: settings.printerId,
@@ -77,14 +96,18 @@ export default function ResultPanel({ model, settings, onQuoted }: Props) {
         supports: settings.supports,
         quantity: settings.quantity,
       }).unwrap();
+      jobId = job.item.id;
 
-      // 2) ขอใบเสนอราคาจากงานพิมพ์นั้น
-      const res = await createQuote(job.item.id).unwrap();
+      // 2) ขอใบเสนอราคา
+      const res = await createQuote(jobId).unwrap();
       setResult({ quote: res.item, key });
       onQuoted?.(res.item);
     } catch (err) {
       setResult(null);
       setError(readError(err));
+      if (!jobId) return;
+      const check = await fetchJob(jobId);
+      if (check.data?.item.gcode_status === "failed") setFailed({ jobId, key });
     }
   }
 
@@ -111,9 +134,24 @@ export default function ResultPanel({ model, settings, onQuoted }: Props) {
       {hint && <HintText>{hint}</HintText>}
       {error && <ErrorText>{error}</ErrorText>}
 
+      {failed?.key === key && (
+        <CalcButton
+          type="button"
+          onClick={() =>
+            router.push(`/${lang}/contact-shop?jobId=${failed.jobId}`)
+          }
+        >
+          ติดต่อทางร้าน
+        </CalcButton>
+      )}
+
       {q && (
         <QuoteBox stale={stale}>
-          {stale && <StaleText>ค่าที่เลือกเปลี่ยนไปแล้ว กด &quot;คำนวณใหม่&quot; เพื่ออัปเดตราคา</StaleText>}
+          {stale && (
+            <StaleText>
+              ค่าที่เลือกเปลี่ยนไปแล้ว กด &quot;คำนวณใหม่&quot; เพื่ออัปเดตราคา
+            </StaleText>
+          )}
 
           <StatGrid>
             <Stat>
@@ -164,7 +202,8 @@ export default function ResultPanel({ model, settings, onQuoted }: Props) {
 
           {q.source === "estimate" && (
             <NoteText>
-              เป็นราคาประเมินจากรูปทรงโมเดล ราคาจริงอาจต่างเล็กน้อยหลังร้านเตรียมไฟล์พิมพ์
+              เป็นราคาประเมินจากรูปทรงโมเดล
+              ราคาจริงอาจต่างเล็กน้อยหลังร้านเตรียมไฟล์พิมพ์
             </NoteText>
           )}
         </QuoteBox>

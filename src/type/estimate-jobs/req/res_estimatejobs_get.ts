@@ -1,5 +1,5 @@
-export interface ResListprintjobsGet {
-  items: Item[];
+export interface ResEstimatejobsGet {
+  item: Item;
 }
 
 export interface Item {
@@ -11,13 +11,9 @@ export interface Item {
   infill_percent: number;
   supports: boolean;
   quantity: number;
-  gcode_path: null;
-  gcode_status: GcodeStatus;
+  gcode_path: string;
+  gcode_status: string;
   gcode_error: null;
   created_at: string;
   updated_at: string;
-}
-
-export enum GcodeStatus {
-  Pending = "pending",
 }

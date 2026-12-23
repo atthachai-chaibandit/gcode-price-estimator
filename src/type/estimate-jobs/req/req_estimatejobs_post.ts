@@ -1,4 +1,4 @@
-export interface ReqPrintjobsPost {
+export interface ReqEstimatejobsPost {
   model_file_id: string; // UUID → string
   printer_id: number; // ← แก้
   material_id: number; // ← แก้

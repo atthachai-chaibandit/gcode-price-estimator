@@ -1,4 +1,4 @@
-// แถวในตาราง "ประวัติการประเมิน" (ข้อมูลที่ต่อจาก quotes + print-jobs + models + materials แล้ว)
+// แถวในตาราง "ประวัติการประเมิน" (ข้อมูลที่ต่อจาก quotes + estimate-jobs + models + materials แล้ว)
 export type QuoteStatus = "quoted" | "generating" | "failed";
 
 export interface QuoteRow {

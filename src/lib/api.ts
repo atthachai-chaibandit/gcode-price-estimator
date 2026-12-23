@@ -21,11 +21,15 @@ export const endpoints = {
   model3D: {
     listmodels: "/models",
     uploadModel: "/models",
+    getmodel: (id: string) => `/models/${id}`,
+    sharelink: (id: string) => `/models/${id}/share-link`,
   },
-  printjobs: {
-    listprintjobs: "/print-jobs",
-    Createprintjobs: "/print-jobs",
+  estimatejobs: {
+    listestimatejobs: "/estimate-jobs",
+    Createestimatejobs: "/estimate-jobs",
+    getestimejop: (id: string) => `/estimate-jobs/${id}`,
   },
+  contactrequests: "/contact-requests",
   quotes: {
     listquotes: "/quotes",
     createquotes: "/quotes",
@@ -34,5 +38,8 @@ export const endpoints = {
   printers: {
     listprinters: "/printers",
     getprinters: (id: number) => `/printers/${id}`,
+  },
+  shopcontact: {
+    shop: "/shop",
   },
 } as const;

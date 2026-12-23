@@ -9,7 +9,7 @@ export default async function EstimatePage({
   const th = lang === "th";
   return (
     <EstRoot>
-      <div style={{ position: "absolute", top: 0, left: 0, right: 0, zIndex: 20 }}>
+      <div style={{ position: "fixed", top: 0, left: 0, right: 0, zIndex: 20 }}>
         <Header
           lang={lang}
           links={[
