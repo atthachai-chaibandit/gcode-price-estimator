@@ -1,27 +1,36 @@
-import Header from "@/src/components/header";
-import QuotesView from "@/src/components/QuotesView";
+import { notFound } from "next/navigation";
+import { getDictionary, hasLocale } from "@/src/lib/dictionaries";
+import Header from "@/src/components/shared/header";
+import QuotesView from "@/src/components/quotes/QuotesView";
 import { QuotesMain, QuotesRoot } from "@/src/style/quotes_style";
 
 export default async function QuotesPage({
   params,
 }: PageProps<"/[lang]/quotes">) {
   const { lang } = await params;
-  const th = lang === "th";
+  if (!hasLocale(lang)) notFound();
+  const dict = await getDictionary(lang);
   return (
     <QuotesRoot>
       <div style={{ position: "sticky", top: 0, zIndex: 20 }}>
         <Header
           lang={lang}
           links={[
-            { href: "/estimate", label: th ? "ประเมินราคา" : "Estimate" },
-            { href: "/quotes", label: th ? "ประวัติการประเมิน" : "History" },
+            { href: "/estimate", label: dict.common.estimate },
+            { href: "/quotes", label: dict.common.history },
           ]}
-          logoutLabel={th ? "ออกจากระบบ" : "Log out"}
-          loggingOutLabel={th ? "กำลังออก..." : "Logging out..."}
+          logoutLabel={dict.common.logout}
+          loggingOutLabel={dict.common.loggingOut}
+          profileLabel={dict.common.profile}
         />
       </div>
       <QuotesMain>
-        <QuotesView lang={lang} />
+        <QuotesView
+          lang={lang}
+          t={dict.quotes}
+          status={dict.status}
+          loadingText={dict.common.loading}
+        />
       </QuotesMain>
     </QuotesRoot>
   );

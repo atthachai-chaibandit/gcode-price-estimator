@@ -1,5 +1,11 @@
 // แถวในตาราง "ประวัติการประเมิน" (ข้อมูลที่ต่อจาก quotes + estimate-jobs + models + materials แล้ว)
-export type QuoteStatus = "quoted" | "generating" | "failed";
+// pending = ยังไม่ได้ราคา, failed = ประเมินไม่ได้ (ยังไม่แจ้งร้าน), notified = แจ้งร้านแล้ว
+export type QuoteStatus =
+  | "quoted"
+  | "generating"
+  | "pending"
+  | "failed"
+  | "notified";
 
 export interface QuoteRow {
   id: string;

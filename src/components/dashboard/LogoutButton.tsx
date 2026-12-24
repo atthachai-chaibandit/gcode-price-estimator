@@ -6,7 +6,7 @@ import { rootApi } from "@/src/lib/redux/service/a_rootapi";
 import { useAppDispatch } from "@/src/lib/redux/hooks";
 import { clearRefreshToken, getRefreshToken } from "@/src/lib/auth_storage";
 import { LogoutBtn } from "@/src/style/logout_style";
-import { setAccessToken } from "../lib/redux/features/auth/authSlice";
+import { setAccessToken } from "../../lib/redux/features/auth/authSlice";
 
 type Props = { lang: string; label: string; loadingLabel: string };
 

@@ -1,5 +1,6 @@
 "use client";
 
+import type { Dict } from "@/src/lib/dictionaries";
 import { useState } from "react";
 import {
   useCreateestimatejobMutation,
@@ -34,13 +35,15 @@ type Props = {
   model: Model3D | null;
   settings: PrintSettings;
   onQuoted?: (quote: Quote) => void;
+  t: Dict["result"];
+  common: Dict["common"];
 };
 
-function readError(err: unknown): string {
+function readError(err: unknown, fallback: string, offline: string): string {
   const e = err as { status?: number | string; data?: { error?: string } };
   if (e?.data?.error) return e.data.error;
-  if (e?.status === "FETCH_ERROR") return "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้";
-  return "คำนวณราคาไม่สำเร็จ";
+  if (e?.status === "FETCH_ERROR") return offline;
+  return fallback;
 }
 
 const money = (n: number) =>
@@ -49,13 +52,19 @@ const money = (n: number) =>
     maximumFractionDigits: 2,
   });
 
-function duration(sec: number) {
+function duration(sec: number, t: Dict["result"]) {
   const h = Math.floor(sec / 3600);
   const m = Math.round((sec % 3600) / 60);
-  return h > 0 ? `${h} ชม. ${m} นาที` : `${m} นาที`;
+  return h > 0 ? `${h} ${t.hours} ${m} ${t.minutes}` : `${m} ${t.minutes}`;
 }
 
-export default function ResultPanel({ model, settings, onQuoted }: Props) {
+export default function ResultPanel({
+  model,
+  settings,
+  onQuoted,
+  t,
+  common,
+}: Props) {
   const [createJob, jobState] = useCreateestimatejobMutation();
   const [createQuote, quoteState] = useCreatequotesMutation();
   const [result, setResult] = useState<{ quote: Quote; key: string } | null>(
@@ -95,6 +104,8 @@ export default function ResultPanel({ model, settings, onQuoted }: Props) {
         infill_percent: settings.infill,
         supports: settings.supports,
         quantity: settings.quantity,
+        wall_count: settings.wallCount,
+        shell_layers: settings.shellLayers,
       }).unwrap();
       jobId = job.item.id;
 
@@ -104,7 +115,7 @@ export default function ResultPanel({ model, settings, onQuoted }: Props) {
       onQuoted?.(res.item);
     } catch (err) {
       setResult(null);
-      setError(readError(err));
+      setError(readError(err, t.failed, common.connectError));
       if (!jobId) return;
       const check = await fetchJob(jobId);
       if (check.data?.item.gcode_status === "failed") setFailed({ jobId, key });
@@ -112,23 +123,23 @@ export default function ResultPanel({ model, settings, onQuoted }: Props) {
   }
 
   const q = result?.quote;
-  const unit = q?.currency === "THB" ? "บาท" : q?.currency;
+  const unit = q?.currency === "THB" ? t.baht : q?.currency;
   const base = q ? q.material_cost + q.machine_cost + q.electricity_cost : 0;
 
   const hint = !model
-    ? "อัปโหลดโมเดลก่อน"
+    ? t.uploadFirst
     : !modelOk
-      ? "ไฟล์โมเดลยังใช้ไม่ได้ กรุณาอัปโหลดไฟล์ใหม่"
+      ? t.badModel
       : !settingsOk
-        ? "เลือกเครื่องพิมพ์และวัสดุก่อน"
+        ? t.chooseFirst
         : "";
 
   return (
     <UploadCard>
-      <UploadTitle>3. ราคาประเมิน</UploadTitle>
+      <UploadTitle>{t.title}</UploadTitle>
 
       <CalcButton type="button" onClick={calculate} disabled={!canCalc}>
-        {busy ? "กำลังคำนวณ…" : q ? "คำนวณใหม่" : "คำนวณราคา"}
+        {busy ? t.calculating : q ? t.recalculate : t.calculate}
       </CalcButton>
 
       {hint && <HintText>{hint}</HintText>}
@@ -141,71 +152,64 @@ export default function ResultPanel({ model, settings, onQuoted }: Props) {
             router.push(`/${lang}/contact-shop?jobId=${failed.jobId}`)
           }
         >
-          ติดต่อทางร้าน
+          {t.contactShop}
         </CalcButton>
       )}
 
       {q && (
         <QuoteBox stale={stale}>
-          {stale && (
-            <StaleText>
-              ค่าที่เลือกเปลี่ยนไปแล้ว กด &quot;คำนวณใหม่&quot; เพื่ออัปเดตราคา
-            </StaleText>
-          )}
+          {stale && <StaleText>{t.stale}</StaleText>}
 
           <StatGrid>
             <Stat>
-              <StatLabel>เวลาพิมพ์</StatLabel>
-              <StatValue>{duration(q.print_time_sec)}</StatValue>
+              <StatLabel>{t.time}</StatLabel>
+              <StatValue>{duration(q.print_time_sec, t)}</StatValue>
             </Stat>
             <Stat>
-              <StatLabel>น้ำหนักเส้น</StatLabel>
+              <StatLabel>{t.weight}</StatLabel>
               <StatValue>{q.filament_g} g</StatValue>
             </Stat>
           </StatGrid>
 
           <div style={{ marginTop: 16 }}>
             <PriceRow>
-              <span>ค่าวัสดุ</span>
+              <span>{t.materialCost}</span>
               <span>{money(q.material_cost)}</span>
             </PriceRow>
             <PriceRow>
-              <span>ค่าเครื่องพิมพ์</span>
+              <span>{t.machineCost}</span>
               <span>{money(q.machine_cost)}</span>
             </PriceRow>
             <PriceRow>
-              <span>ค่าไฟฟ้า</span>
+              <span>{t.electricity}</span>
               <span>{money(q.electricity_cost)}</span>
             </PriceRow>
             <PriceRow>
-              <span>กำไร ({q.margin_percent}%)</span>
+              <span>
+                {t.margin} ({q.margin_percent}%)
+              </span>
               <span>{money((base * q.margin_percent) / 100)}</span>
             </PriceRow>
             <PriceRow>
-              <span>ค่าดำเนินการ</span>
+              <span>{t.labor}</span>
               <span>{money(q.labor_cost)}</span>
             </PriceRow>
             {q.vat_amount > 0 && (
               <PriceRow>
-                <span>ภาษีมูลค่าเพิ่ม</span>
+                <span>{t.vat}</span>
                 <span>{money(q.vat_amount)}</span>
               </PriceRow>
             )}
           </div>
 
           <TotalRow>
-            <span>ราคารวม</span>
+            <span>{t.total}</span>
             <span>
               <TotalPrice>{money(q.total_price)}</TotalPrice> {unit}
             </span>
           </TotalRow>
 
-          {q.source === "estimate" && (
-            <NoteText>
-              เป็นราคาประเมินจากรูปทรงโมเดล
-              ราคาจริงอาจต่างเล็กน้อยหลังร้านเตรียมไฟล์พิมพ์
-            </NoteText>
-          )}
+          {q.source === "estimate" && <NoteText>{t.estimateNote}</NoteText>}
         </QuoteBox>
       )}
     </UploadCard>

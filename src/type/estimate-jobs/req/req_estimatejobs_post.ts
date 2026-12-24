@@ -6,4 +6,6 @@ export interface ReqEstimatejobsPost {
   infill_percent: number;
   supports: boolean;
   quantity: number;
+  wall_count?: number;
+  shell_layers?: number;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import type { Dict } from "@/src/lib/dictionaries";
 import MenuItem from "@mui/material/MenuItem";
 
 import { useGetlistmaterialsQuery } from "@/src/lib/redux/service/materials";
@@ -15,20 +16,21 @@ import {
   SettingField,
   CheckRow,
 } from "@/src/style/settingsform_style";
-import { PrintSettings } from "../type/estimate/print_settings";
-import { useGetlistprintersQuery } from "../lib/redux/service/printers";
+import { PrintSettings } from "../../type/estimate/print_settings";
+import { useGetlistprintersQuery } from "../../lib/redux/service/printers";
 
 const LAYERS = [0.1, 0.15, 0.2, 0.28];
 
 type Props = {
   value: PrintSettings;
   onChange: (next: PrintSettings) => void;
+  t: Dict["settings"];
 };
 
 const clamp = (n: number, min: number, max: number) =>
   Math.min(max, Math.max(min, Number.isFinite(n) ? n : min));
 
-export default function SettingsForm({ value, onChange }: Props) {
+export default function SettingsForm({ value, onChange, t }: Props) {
   const printersQ = useGetlistprintersQuery();
   const materialsQ = useGetlistmaterialsQuery();
 
@@ -40,30 +42,30 @@ export default function SettingsForm({ value, onChange }: Props) {
     onChange({ ...value, ...patch });
 
   if (printersQ.isLoading || materialsQ.isLoading)
-    return <UploadCard>กำลังโหลดตัวเลือก…</UploadCard>;
+    return <UploadCard>{t.loading}</UploadCard>;
 
   if (printersQ.isError || materialsQ.isError)
     return (
       <UploadCard>
-        <ErrorText>โหลดรายการเครื่องพิมพ์/วัสดุไม่สำเร็จ</ErrorText>
+        <ErrorText>{t.loadFailed}</ErrorText>
       </UploadCard>
     );
 
   return (
     <UploadCard>
-      <UploadTitle>2. ตั้งค่าการพิมพ์</UploadTitle>
+      <UploadTitle>{t.title}</UploadTitle>
 
       <FormGrid>
         <SettingField
           select
-          label="เครื่องพิมพ์"
+          label={t.printer}
           value={value.printerId}
           onChange={(e) => set({ printerId: Number(e.target.value) })}
           helperText={
             printer
-              ? `พื้นที่พิมพ์ ${printer.build_x_mm}×${printer.build_y_mm}×${printer.build_z_mm} mm`
+              ? `${t.buildArea} ${printer.build_x_mm}×${printer.build_y_mm}×${printer.build_z_mm} mm`
               : printers.length === 0
-                ? "ยังไม่มีเครื่องพิมพ์ในระบบ"
+                ? t.noPrinter
                 : " "
           }
         >
@@ -76,12 +78,12 @@ export default function SettingsForm({ value, onChange }: Props) {
 
         <SettingField
           select
-          label="วัสดุ"
+          label={t.material}
           value={value.materialId}
           onChange={(e) => set({ materialId: Number(e.target.value) })}
           helperText={
             materials.find((m) => m.id === value.materialId)
-              ? `${materials.find((m) => m.id === value.materialId)!.price_per_kg} บาท/กก.`
+              ? `${materials.find((m) => m.id === value.materialId)!.price_per_kg} ${t.bahtPerKg}`
               : " "
           }
         >
@@ -95,7 +97,7 @@ export default function SettingsForm({ value, onChange }: Props) {
 
         <SettingField
           select
-          label="ความหนาชั้น (mm)"
+          label={t.layer}
           value={value.layerHeight}
           onChange={(e) => set({ layerHeight: Number(e.target.value) })}
         >
@@ -108,7 +110,7 @@ export default function SettingsForm({ value, onChange }: Props) {
 
         <SettingField
           type="number"
-          label="Infill (%)"
+          label={t.infill}
           value={value.infill}
           onChange={(e) =>
             set({ infill: clamp(Math.round(Number(e.target.value)), 0, 100) })
@@ -118,7 +120,7 @@ export default function SettingsForm({ value, onChange }: Props) {
 
         <SettingField
           type="number"
-          label="จำนวน (ชิ้น)"
+          label={t.quantity}
           value={value.quantity}
           onChange={(e) =>
             set({
@@ -126,6 +128,27 @@ export default function SettingsForm({ value, onChange }: Props) {
             })
           }
           slotProps={{ htmlInput: { min: 1, max: 1000 } }}
+        />
+        <SettingField
+          type="number"
+          label={t.walls}
+          value={value.wallCount}
+          onChange={(e) =>
+            set({ wallCount: clamp(Math.round(Number(e.target.value)), 1, 10) })
+          }
+          slotProps={{ htmlInput: { min: 1, max: 10 } }}
+        />
+
+        <SettingField
+          type="number"
+          label={t.shellLayers}
+          value={value.shellLayers}
+          onChange={(e) =>
+            set({
+              shellLayers: clamp(Math.round(Number(e.target.value)), 1, 20),
+            })
+          }
+          slotProps={{ htmlInput: { min: 1, max: 20 } }}
         />
 
         <FullRow>
@@ -135,7 +158,7 @@ export default function SettingsForm({ value, onChange }: Props) {
               checked={value.supports}
               onChange={(e) => set({ supports: e.target.checked })}
             />
-            ใช้ support (ตัวค้ำยัน)
+            {t.supports}
           </CheckRow>
         </FullRow>
       </FormGrid>

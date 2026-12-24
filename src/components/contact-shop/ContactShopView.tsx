@@ -1,5 +1,6 @@
 "use client";
 
+import type { Dict } from "@/src/lib/dictionaries";
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useSendcontactMutation } from "@/src/lib/redux/service/contact";
@@ -22,7 +23,13 @@ import {
 } from "@/src/style/settingsform_style";
 import { CalcButton, HintText } from "@/src/style/resultpanel_style";
 
-export default function ContactShopView({ jobId }: { jobId: string }) {
+type Props = {
+  jobId: string;
+  t: Dict["contactShop"];
+  common: Dict["common"];
+};
+
+export default function ContactShopView({ jobId, t, common }: Props) {
   const job = useGetestimatejobQuery(jobId, { skip: !jobId });
   const modelId = job.data?.item.model_file_id ?? "";
   const model = useGetmodelQuery(modelId, { skip: !modelId });
@@ -41,7 +48,7 @@ export default function ContactShopView({ jobId }: { jobId: string }) {
 
   const backButton = (
     <CalcButton type="button" onClick={() => router.push(`/${lang}/estimate`)}>
-      กลับไปหน้าประเมินราคา
+      {t.back}
     </CalcButton>
   );
 
@@ -53,7 +60,7 @@ export default function ContactShopView({ jobId }: { jobId: string }) {
 
   async function send() {
     if (!form.name.trim() || !form.phone.trim()) {
-      setStatus("กรุณากรอกชื่อและเบอร์โทร");
+      setStatus(t.needContact);
       return;
     }
     setStatus("");
@@ -64,17 +71,19 @@ export default function ContactShopView({ jobId }: { jobId: string }) {
         phone: form.phone.trim(),
         line_id: form.lineId.trim() || undefined,
       }).unwrap();
-      setStatus(
-        res.channel === "console"
-          ? "ยังไม่ได้ตั้งค่าช่องทางแจ้งเตือน"
-          : "ส่งข้อมูลให้ร้านแล้ว ร้านจะติดต่อกลับ",
-      );
+      if (res.channel === "console") {
+        setStatus(t.noChannel);
+        return;
+      }
+      // ส่งสำเร็จ ไปหน้าประวัติการประเมิน
+      router.push(`/${lang}/quotes`);
     } catch (err) {
       const e = err as { status?: number | string; data?: { error?: string } };
       setStatus(
         e.status === 429
-          ? "ส่งไปแล้ว กรุณารอ 1 นาที"
-          : (e.data?.error ?? "ส่งไม่สำเร็จ"),
+          ? t.wait
+          : (e.data?.error ??
+            (e.status === "FETCH_ERROR" ? common.connectError : t.sendFailed)),
       );
     }
   }
@@ -85,32 +94,35 @@ export default function ContactShopView({ jobId }: { jobId: string }) {
       const { url } = await createLink(modelId).unwrap();
       await navigator.clipboard.writeText(
         [
-          `ชื่อ: ${form.name}`,
-          `เบอร์โทร: ${form.phone}`,
-          `LINE ID: ${form.lineId}`,
-          `โมเดล: ${model.data?.item.original_name ?? ""}`,
+          `${t.name}: ${form.name}`,
+          `${t.phone}: ${form.phone}`,
+          `${t.lineId}: ${form.lineId}`,
+          `${t.model}: ${model.data?.item.original_name ?? ""}`,
           url,
         ].join("\n"),
       );
-      setStatus("คัดลอกแล้ว ส่งข้อความนี้ให้ร้านได้เลย");
+      setStatus(t.copied);
     } catch {
-      setStatus("คัดลอกไม่สำเร็จ");
+      setStatus(t.copyFailed);
     }
   }
 
   if (!jobId || job.isError)
     return (
       <UploadCard>
-        <ErrorText>ไม่พบงานประเมินนี้</ErrorText>
+        <ErrorText>{t.notFound}</ErrorText>
         {backButton}
       </UploadCard>
     );
 
   return (
-    <UploadCard>
-      <UploadTitle>ติดต่อทางร้าน</UploadTitle>
+    <UploadCard sx={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+      <UploadTitle>{t.title}</UploadTitle>
       <HintText>
-        ระบบประเมินราคาโมเดล {model.data?.item.original_name} ไม่ได้
+        {t.cannotEstimate.replace(
+          "{name}",
+          model.data?.item.original_name ?? "",
+        )}
         {job.data?.item.gcode_error ? ` (${job.data.item.gcode_error})` : ""}
       </HintText>
 
@@ -118,18 +130,18 @@ export default function ContactShopView({ jobId }: { jobId: string }) {
         <FullRow>
           <SettingField
             fullWidth
-            label="ชื่อ"
+            label={t.name}
             value={form.name}
             onChange={(e) => setName(e.target.value)}
           />
         </FullRow>
         <SettingField
-          label="เบอร์โทร"
+          label={t.phone}
           value={form.phone}
           onChange={(e) => setPhone(e.target.value)}
         />
         <SettingField
-          label="LINE ID"
+          label={t.lineId}
           value={form.lineId}
           onChange={(e) => setLineId(e.target.value)}
         />
@@ -140,7 +152,7 @@ export default function ContactShopView({ jobId }: { jobId: string }) {
         onClick={send}
         disabled={!job.data || sendState.isLoading}
       >
-        {sendState.isLoading ? "กำลังส่ง…" : "ส่งให้ร้าน"}
+        {sendState.isLoading ? t.sending : t.send}
       </CalcButton>
 
       <CalcButton
@@ -148,13 +160,13 @@ export default function ContactShopView({ jobId }: { jobId: string }) {
         onClick={copy}
         disabled={!modelId || linkState.isLoading}
       >
-        คัดลอกข้อมูลและลิงก์โมเดล
+        {t.copy}
       </CalcButton>
       {status && <HintText>{status}</HintText>}
 
       {shop && (
         <HintText>
-          ร้าน: {shop.name} · โทร {shop.phone} · LINE {shop.line_id}
+          {t.shop}: {shop.name} · {t.tel} {shop.phone} · LINE {shop.line_id}
         </HintText>
       )}
 

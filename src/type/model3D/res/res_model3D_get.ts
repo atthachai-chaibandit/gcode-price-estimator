@@ -10,7 +10,7 @@ export interface Item {
   file_size_bytes: number;
   checksum_sha256: string;
   validation_status: string;
-  validation_message: null;
+  validation_message: string | null;
   size_x_mm: number;
   size_y_mm: number;
   size_z_mm: number;

@@ -126,6 +126,8 @@ const BADGE: Record<string, { color: string; border: string }> = {
   quoted: { color: "#cfe3ff", border: "#7fb2ff" },
   generating: { color: "#d9d4ff", border: "#9a8cff" },
   failed: { color: "#ffd2a8", border: "#ff9f5a" },
+  notified: { color: "#c9f5d0", border: "#5fd37a" },
+  pending: { color: "#e0e0e0", border: "#a0a0a0" },
 };
 
 export const Badge = styled("span", {

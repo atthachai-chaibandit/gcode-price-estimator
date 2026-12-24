@@ -7,6 +7,7 @@ export const endpoints = {
     me: "/auth/me",
     refresh_token: "/auth/refresh",
     logout: "/auth/logout",
+    password: "/auth/password",
   },
   user: "/auth/me",
 

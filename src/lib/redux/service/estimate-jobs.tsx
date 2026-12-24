@@ -3,7 +3,7 @@ import { rootApi } from "./a_rootapi";
 import { ReqEstimatejobsPost } from "@/src/type/estimate-jobs/req/req_estimatejobs_post";
 import { endpoints } from "../../api";
 import { ResListestimatejobsGet } from "@/src/type/estimate-jobs/res/res_listestimatejobs_get";
-import { ResEstimatejobsGet } from "@/src/type/estimate-jobs/req/res_estimatejobs_get";
+import { ResEstimatejobsGet } from "@/src/type/estimate-jobs/res/res_estimatejobs_get";
 
 export const estimatejobs = rootApi.injectEndpoints({
   endpoints: (bulider) => ({

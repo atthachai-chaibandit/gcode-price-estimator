@@ -1,8 +1,9 @@
 "use client";
 
+import type { Dict } from "@/src/lib/dictionaries";
 import { useRouter } from "next/navigation";
 import type { QuoteRow } from "@/src/type/quotes/quote_row";
-import StatusBadge from "@/src/components/StatusBadge";
+import StatusBadge from "@/src/components/quotes/StatusBadge";
 import {
   Dash,
   EmptyText,
@@ -18,6 +19,7 @@ import {
 type Props = {
   rows: QuoteRow[];
   lang: string;
+  statusLabels: Dict["status"];
   labels: {
     model: string;
     material: string;
@@ -32,13 +34,17 @@ type Props = {
 function formatDate(iso: string, lang: string) {
   return new Intl.DateTimeFormat(
     lang === "th" ? "th-TH-u-ca-gregory" : "en-GB",
-    { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" },
+    { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Bangkok" },
   ).format(new Date(iso));
 }
 
-export default function QuoteTable({ rows, lang, labels }: Props) {
+export default function QuoteTable({
+  rows,
+  lang,
+  labels,
+  statusLabels,
+}: Props) {
   const router = useRouter();
-  // หน้ารายละเอียด /quotes/[id] ยังไม่ได้สร้าง ตอนนี้กดแล้วจะเป็น 404
   const open = (id: string) => router.push(`/${lang}/quotes/${id}`);
 
   return (
@@ -72,7 +78,7 @@ export default function QuoteTable({ rows, lang, labels }: Props) {
               </Td>
               <Td hideSm>{formatDate(r.createdAt, lang)}</Td>
               <Td>
-                <StatusBadge status={r.status} lang={lang} />
+                <StatusBadge status={r.status} labels={statusLabels} />
               </Td>
               <Td num>
                 {r.totalPrice == null ? (

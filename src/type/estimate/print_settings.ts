@@ -5,6 +5,8 @@ export type PrintSettings = {
   infill: number;
   supports: boolean;
   quantity: number;
+  wallCount: number;
+  shellLayers: number;
 };
 
 export const DEFAULT_SETTINGS: PrintSettings = {
@@ -14,4 +16,6 @@ export const DEFAULT_SETTINGS: PrintSettings = {
   infill: 20,
   supports: false,
   quantity: 1,
+  wallCount: 3,
+  shellLayers: 3,
 };

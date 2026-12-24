@@ -11,9 +11,10 @@ export interface Item {
   infill_percent: number;
   supports: boolean;
   quantity: number;
-  gcode_path: string;
+  gcode_path: string | null;
   gcode_status: string;
-  gcode_error: null;
+  gcode_error: string | null;
   created_at: string;
   updated_at: string;
+  shop_notified?: boolean;
 }

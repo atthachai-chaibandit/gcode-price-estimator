@@ -42,5 +42,143 @@
       "confirmPassword": "Passwords do not match",
       "failed": "Registration failed"
     }
+  },
+  "common": {
+    "profile": "Profile",
+    "estimate": "Estimate",
+    "history": "History",
+    "quotes": "Quotes",
+    "logout": "Log out",
+    "loggingOut": "Logging out...",
+    "loading": "Loading…",
+    "connectError": "Cannot connect to the server"
+  },
+  "dashboard": {
+    "title": "G-code Price Estimator",
+    "subtitle": "Estimate your 3D printing cost from a G-code file in seconds.",
+    "cta": "Start estimating",
+    "steps": [
+      {
+        "t": "Upload file",
+        "d": "Import G-code exported from your favourite slicer."
+      },
+      {
+        "t": "Analyse job",
+        "d": "Calculate print time, filament usage and energy cost."
+      },
+      {
+        "t": "Get a price",
+        "d": "See a clear cost breakdown and a ready-to-quote price."
+      }
+    ]
+  },
+  "upload": {
+    "title": "Upload model",
+    "uploading": "Uploading and checking the file…",
+    "drop": "Drop a file here, or click to choose",
+    "supported": "Supports .stl .obj .3mf up to {max} MB",
+    "wrongType": "Only {types} files are supported",
+    "tooLarge": "File is larger than {max} MB",
+    "failed": "Upload failed",
+    "valid": "File is OK",
+    "invalid": "File has problems",
+    "size": "Size (mm)",
+    "volume": "Volume",
+    "fileSize": "File size",
+    "previewFailed": "Could not preview the model"
+  },
+  "settings": {
+    "title": "Print settings",
+    "loading": "Loading options…",
+    "loadFailed": "Could not load printers/materials",
+    "printer": "Printer",
+    "buildArea": "Build volume",
+    "noPrinter": "No printers yet",
+    "material": "Material",
+    "bahtPerKg": "THB/kg",
+    "layer": "Layer height (mm)",
+    "infill": "Infill (%)",
+    "quantity": "Quantity (pcs)",
+    "supports": "Use supports",
+    "walls": "Walls",
+    "shellLayers": "Top and bottom layers"
+  },
+  "result": {
+    "title": "Estimated price",
+    "failed": "Could not calculate the price",
+    "calculating": "Calculating…",
+    "recalculate": "Recalculate",
+    "calculate": "Calculate price",
+    "uploadFirst": "Upload a model first",
+    "badModel": "This model cannot be used. Please upload another file.",
+    "chooseFirst": "Choose a printer and material first",
+    "contactShop": "Contact the shop",
+    "stale": "Settings changed. Press \"Recalculate\" to update the price.",
+    "time": "Print time",
+    "weight": "Filament weight",
+    "hours": "h",
+    "minutes": "min",
+    "materialCost": "Material cost",
+    "machineCost": "Machine cost",
+    "electricity": "Electricity",
+    "margin": "Margin",
+    "labor": "Service fee",
+    "vat": "VAT",
+    "total": "Total",
+    "baht": "THB",
+    "estimateNote": "This is an estimate from the model shape. The final price may differ slightly after the shop prepares the print file."
+  },
+  "quotes": {
+    "title": "Estimate history",
+    "subtitle": "All your price estimates. Click a row for details.",
+    "all": "All",
+    "error": "Could not load. Please refresh.",
+    "model": "Model",
+    "material": "Material / Layer",
+    "date": "Date",
+    "status": "Status",
+    "price": "Price",
+    "empty": "No items with this status",
+    "pieces": "pcs"
+  },
+  "status": {
+    "quoted": "Estimated",
+    "generating": "Calculating",
+    "pending": "No price yet",
+    "failed": "Could not estimate",
+    "notified": "Shop notified"
+  },
+  "quoteDetail": {
+    "subtitle": "Estimate details",
+    "back": "Back to history",
+    "notFound": "Estimate not found",
+    "layer": "Layer height",
+    "supports": "Supports",
+    "yes": "Yes",
+    "no": "No",
+    "quantity": "Quantity",
+    "material": "Material",
+    "pieces": "pcs"
+  },
+  "contactShop": {
+    "title": "Contact the shop",
+    "back": "Back to estimate",
+    "notFound": "Estimate not found",
+    "cannotEstimate": "We could not estimate the model {name}",
+    "name": "Name",
+    "phone": "Phone",
+    "lineId": "LINE ID",
+    "model": "Model",
+    "needContact": "Please enter your name and phone number",
+    "noChannel": "No notification channel is set up",
+    "wait": "Already sent. Please wait 1 minute.",
+    "sendFailed": "Could not send",
+    "sending": "Sending…",
+    "send": "Send to shop",
+    "copy": "Copy details and model link",
+    "copied": "Copied. Send this message to the shop.",
+    "copyFailed": "Could not copy",
+    "shop": "Shop",
+    "tel": "Tel"
   }
 }

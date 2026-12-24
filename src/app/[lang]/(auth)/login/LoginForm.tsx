@@ -64,7 +64,8 @@ export default function LoginFormView({ dict, lang }: Props) {
       );
       dispath(setAccessToken(res.access_token));
       saveRefreshToken(res.refresh_token);
-      router.push(`/${lang}`);
+      // ครั้งแรกไป dashboard ครั้งต่อไปไป estimate
+      router.push(res.first_login ? `/${lang}` : `/${lang}/estimate`);
     } catch (err) {
       console.error("[login] error:", err);
       const er = err as {

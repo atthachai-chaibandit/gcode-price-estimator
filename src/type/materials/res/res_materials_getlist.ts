@@ -3,7 +3,6 @@ export interface ResMaterialsGetList {
 }
 
 export interface Item {
-  build_x_mm: any;
   id: number;
   name: string;
   color: string;

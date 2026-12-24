@@ -76,7 +76,10 @@ export const DashCard = styled(Box)({
   border: "1px solid rgba(255,255,255,0.28)",
   boxShadow: "0 20px 60px rgba(0,0,0,0.2)",
   transition: "transform 0.25s, background 0.25s",
-  "&:hover": { transform: "translateY(-4px)", background: "rgba(255,255,255,0.16)" },
+  "&:hover": {
+    transform: "translateY(-4px)",
+    background: "rgba(255,255,255,0.16)",
+  },
 });
 
 export const DashCardNumber = styled(Typography)({
